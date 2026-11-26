@@ -1,0 +1,10 @@
+{
+  "name": "verdant-hollow",
+  "version": "1.0.0",
+  "description": "A walkable first-person forest in a single HTML file — raw WebGPU, no engine, no assets.",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node tools/build.mjs src/index.html index.html" },
+  "devDependencies": { "terser": "^5.31.0" },
+  "license": "MIT"
+}
