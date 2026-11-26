@@ -30,7 +30,9 @@ Raw WebGPU, no game engine, no textures, no 3D models. Every tree, fern, rock, r
 | Key | Action |
 |---|---|
 | Click | Start / capture mouse |
-| W A S D | Walk |
+| W A S D | Walk / strafe |
+| ← → | Turn left / right |
+| ↑ ↓ | Walk forward / back |
 | Shift | Run |
 | Space | Jump |
 | Mouse | Look around |
@@ -50,6 +52,7 @@ A browser with **WebGPU**: recent Chrome or Edge on Windows, macOS or ChromeOS. 
 | `?bench` | Starts the benchmark walk automatically and prints a GPU-time report |
 | `&w=2560&h=1440` | Forces the render resolution (e.g. for benchmarking at 1440p) |
 | `?stats` | Shows a live frame-time / GPU-time readout |
+| `?scale=0.7` | Fixes the render scale (by default it adapts automatically to keep motion smooth) |
 
 ## How it works
 

@@ -1275,7 +1275,7 @@ async function main(){
   const title=$('title');
   const hideTitle=()=>{title.style.opacity=0;};
   canvas.addEventListener('click',()=>{startAudio();hideTitle();if(!bench.on)canvas.requestPointerLock();});
-  addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas){cam.yaw+=e.movementX*.0022;cam.pitch=Math.max(-1.45,Math.min(1.45,cam.pitch-e.movementY*.0022));}});
+  addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas){cam.yaw-=e.movementX*.0022;cam.pitch=Math.max(-1.45,Math.min(1.45,cam.pitch-e.movementY*.0022));}});
   addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space')e.preventDefault();
     if(e.code==='KeyB'&&!bench.on)startBench();else if(e.code==='KeyM')toggleMute();else if(e.code==='KeyN')toggleMusic();
     else if(e.code==='KeyF'){ply.fly=!ply.fly;if(!ply.fly){ply.x=cam.x;ply.z=cam.z;ply.y=Math.max(hAt(cam.x,cam.z),cam.y-1.7);ply.vy=0;}}else startAudio();});
@@ -1311,7 +1311,7 @@ async function main(){
   window.__info={genMs,statCounts,hasTS,format:FMT};
   // loop
   $('msg').textContent='';
-  const ui=$('ui');ui.textContent='click to explore · WASD walk · Shift run · Space jump · mouse look · F fly · M mute · N music · B benchmark';
+  const ui=$('ui');ui.textContent='click to explore · WASD walk · ← → turn · Shift run · Space jump · mouse look · F fly · M mute · N music · B benchmark';
   let last=performance.now(),time=0,fpsAcc=0,fpsN=0,uiT=0;
   const STATS=Q.has('stats'),FIXT=Q.has('t')?+Q.get('t'):-1;
   const fixedRes=Q.get('w')?[+Q.get('w'),+Q.get('h')]:null;
@@ -1319,21 +1319,26 @@ async function main(){
   if(Q.has('pose'))POSES[+Q.get('pose')]();
   if(Q.has('bench'))setTimeout(startBench,1500);
   setTimeout(()=>{if(!bench.on)title.style.opacity=.0;},9000);
+  const AP=[0,0];let rs=Q.has('scale')?+Q.get('scale'):1,ema=1/60,adT=0,goodT=0;const autoRes=!Q.has('scale');
   function frame(now){
     requestAnimationFrame(frame);
     let dt=(now-last)/1000;last=now;if(dt>.1)dt=.1;
-    const dpr=devicePixelRatio||1;
-    resize(fixedRes?fixedRes[0]:Math.max(1,Math.round(canvas.clientWidth*dpr)),fixedRes?fixedRes[1]:Math.max(1,Math.round(canvas.clientHeight*dpr)));
+    const dpr=Math.min(devicePixelRatio||1,2);
+    if(autoRes&&!bench.on&&!fixedRes&&dt>0){ema+=(dt-ema)*.05;adT+=dt;
+      if(adT>1){adT=0;if(ema>.0185&&rs>.5){rs=Math.max(.5,rs-.1);goodT=0;}else if(ema<.0128&&rs<1){goodT++;if(goodT>=3){rs=Math.min(1,rs+.1);goodT=0;}}else goodT=0;}}
+    const sc=fixedRes?1:dpr*rs;
+    resize(fixedRes?fixedRes[0]:Math.max(1,Math.round(canvas.clientWidth*sc)),fixedRes?fixedRes[1]:Math.max(1,Math.round(canvas.clientHeight*sc)));
     if(bench.on){
       if(bench.t>=0&&bench.n<bench.ft.length)bench.ft[bench.n++]=dt*1000;
       bench.t+=dt;setCamOnPath(Math.max(0,bench.t),BENCH_DUR);time=Math.max(0,bench.t)+10;
       if(bench.t>=BENCH_DUR)finishBench();
     }else{
       time+=dt;
+      if(keys.ArrowLeft)cam.yaw+=1.9*dt;if(keys.ArrowRight)cam.yaw-=1.9*dt;
       const fx=Math.sin(cam.yaw),fz=Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
       let ax=0,az=0;
       if(keys.KeyW||keys.ArrowUp){ax+=fx;az+=fz;}if(keys.KeyS||keys.ArrowDown){ax-=fx;az-=fz;}
-      if(keys.KeyD||keys.ArrowRight){ax-=rx;az-=rz;}if(keys.KeyA||keys.ArrowLeft){ax+=rx;az+=rz;}
+      if(keys.KeyD){ax-=rx;az-=rz;}if(keys.KeyA){ax+=rx;az+=rz;}
       const al=Math.hypot(ax,az);if(al>0){ax/=al;az/=al;}
       if(ply.fly){
         const sp=keys.ShiftLeft||keys.ShiftRight?24:8,cp=Math.cos(cam.pitch);
@@ -1359,13 +1364,13 @@ async function main(){
         const bobA=ply.ground?Math.min(1,v/3.2):0;
         cam.x=ply.x;cam.z=ply.z;cam.y=ply.y+1.7+Math.sin(ply.bob*2)*.035*bobA;
       }
-      AUD.pos=[Math.max(0,Math.abs(cam.x-sx(cam.z))-wHalf(cam.z)),Math.hypot(cam.x-sx(FALLZ),cam.z-FALLZ-3)];
+      AP[0]=Math.max(0,Math.abs(cam.x-sx(cam.z))-wHalf(cam.z));AP[1]=Math.hypot(cam.x-sx(FALLZ),cam.z-FALLZ-3);AUD.pos=AP;
     }
     if(FIXT>=0)time=FIXT;
     writeUniforms(time);
     encode(ctx.getCurrentTexture().createView());
     fpsAcc+=dt;fpsN++;uiT+=dt;
-    if(uiT>.5&&STATS){ui.textContent=`${(fpsAcc/fpsN*1000).toFixed(2)} ms/frame  gpu ${gpuLast.toFixed(2)} ms  ${W}×${H}`;fpsAcc=0;fpsN=0;uiT=0;}
+    if(uiT>.5&&STATS){ui.textContent=`${(fpsAcc/fpsN*1000).toFixed(2)} ms/frame  gpu ${gpuLast.toFixed(2)} ms  ${W}×${H}  scale ${rs.toFixed(1)}`;fpsAcc=0;fpsN=0;uiT=0;}
   }
   if(!CAPMODE)requestAnimationFrame(frame);
 }
