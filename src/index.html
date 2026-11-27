@@ -1055,6 +1055,28 @@ fn aces(x:vec3f)->vec3f{return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),ve
   c+=(ign(i.pos.xy)+ign(i.pos.xy+vec2f(37.0,17.0))-1.0)/255.0;
   return vec4f(c,1.0);
 }`;
+
+const POSTER_WGSL=(NF,COLS,ROWS,CW,CH,AW,AH)=>{const H=hRaw(GOLD[0],GOLD[1]);let dx=START[0]-GOLD[0],dz=START[1]-GOLD[1];const l=Math.hypot(dx,dz);dx/=l;dz/=l;
+const cx=GOLD[0]-dx*1.985,cz=GOLD[1]-dz*1.985,hw=1.02,hh=hw*CH/CW;
+return COMMON+`
+@group(1) @binding(0) var ptex:texture_2d<f32>;@group(1) @binding(1) var psm:sampler;
+struct PV{@builtin(position) pos:vec4f,@location(0) uv:vec2f,@location(1) wp:vec3f};
+@vertex fn vs(@builtin(vertex_index) vi:u32)->PV{
+  var q=array<vec2f,6>(vec2f(-1,-1),vec2f(1,-1),vec2f(-1,1),vec2f(-1,1),vec2f(1,-1),vec2f(1,1));let c=q[vi];
+  let wp=vec3f(${cx.toFixed(3)},${(H+0.55+hh).toFixed(3)},${cz.toFixed(3)})+vec3f(${dz.toFixed(4)},0.0,${(-dx).toFixed(4)})*(c.x*${hw.toFixed(3)})+vec3f(0.0,c.y*${hh.toFixed(3)},0.0);
+  var o:PV;o.wp=wp;o.uv=vec2f(0.5+0.5*c.x,0.5-0.5*c.y);o.pos=u.vp*vec4f(wp,1.0);return o;}
+@fragment fn fs(i:PV)->@location(0) vec4f{
+  let f=u32(floor(u.cam.w/0.18))%${NF}u;let cell=vec2f(f32(f%${COLS}u),f32(f/${COLS}u));
+  let inset=vec2f(1.5/${CW}.0,1.5/${CH}.0);let uv=clamp(i.uv,inset,vec2f(1.0)-inset);
+  let tuv=(cell*vec2f(${CW}.0,${CH}.0)+uv*vec2f(${CW}.0,${CH}.0))/vec2f(${AW}.0,${AH}.0);
+  var c=textureSampleLevel(ptex,psm,tuv,0.0).rgb;
+  let e=min(min(i.uv.x,1.0-i.uv.x),min(i.uv.y,1.0-i.uv.y));
+  let glow=1.0-smoothstep(0.0,0.035,e);
+  let sh=0.5+0.5*sin(u.cam.w*1.5);
+  c=c*0.85+vec3f(0.55,0.35,1.0)*glow*(0.6+0.6*sh);
+  let dist=length(i.wp-u.cam.xyz);
+  return vec4f(fogc(c,i.wp,dist),1.0);
+}`;};
 // ---------------------------------------------------------------- procedural audio (Web Audio, no assets)
 const AUD={C:null,muted:false};
 function startAudio(){
@@ -1274,6 +1296,23 @@ async function main(){
     pipe(PL1,mPart,'vsDome','fsDome',[],dsRO,ms,addB),pipe(PL1,mPart,'vsSpark','fsSoft',[],dsRO,ms,addB)
   ]);
   const smp=device.createSampler({magFilter:'linear',minFilter:'linear',addressModeU:'clamp-to-edge',addressModeV:'clamp-to-edge'});
+  // portrait on the mine wall (animated atlas)
+  let pPoster=null,gPoster=null;
+  try{
+    const blob=await (await fetch(document.querySelector('#found img').src)).blob();
+    const CW=320,CH=304;let frames=[];
+    if('ImageDecoder' in window){const dec=new ImageDecoder({data:await blob.arrayBuffer(),type:blob.type||'image/webp'});await dec.tracks.ready;const n=Math.min(16,dec.tracks.selectedTrack.frameCount||1);
+      for(let k=0;k<n;k++){const r=await dec.decode({frameIndex:k});frames.push(r.image);}}
+    else frames.push(await createImageBitmap(blob));
+    const NF=frames.length,COLS=Math.min(4,NF),ROWS=Math.ceil(NF/COLS),AW=CW*COLS,AH=CH*ROWS;
+    const cv=document.createElement('canvas');cv.width=AW;cv.height=AH;const g=cv.getContext('2d');
+    frames.forEach((fr,k)=>{g.drawImage(fr,(k%COLS)*CW,Math.floor(k/COLS)*CH,CW,CH);fr.close&&fr.close();});
+    const tex=device.createTexture({size:[AW,AH],format:'rgba8unorm-srgb',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST|GPUTextureUsage.RENDER_ATTACHMENT});
+    device.queue.copyExternalImageToTexture({source:cv},{texture:tex},[AW,AH]);
+    const BGLP=device.createBindGroupLayout({entries:[{binding:0,visibility:SH.FRAGMENT,texture:{sampleType:'float'}},{binding:1,visibility:SH.FRAGMENT,sampler:{type:'filtering'}}]});
+    pPoster=await pipe(device.createPipelineLayout({bindGroupLayouts:[BGL0,BGLP]}),mod(POSTER_WGSL(NF,COLS,ROWS,CW,CH,AW,AH)),'vs','fs',[],ds,ms);
+    gPoster=device.createBindGroup({layout:BGLP,entries:[{binding:0,resource:tex.createView()},{binding:1,resource:smp}]});
+  }catch(e){console.warn('portrait',e);}
   const NMOTE=9000,NMIST=260,NFLY=Math.min(48,W0.FC.length/4*2),NFALL=180;
   // timestamps
   let qs=null,qRes=null,qRead=[],qBusy=new Uint8Array(4);
@@ -1339,6 +1378,7 @@ async function main(){
     let p=enc.beginRenderPass(mainDesc);
     p.setBindGroup(0,g0);
     if(!SKIP.includes('static')){p.setPipeline(pStatic);p.setVertexBuffer(0,sVB);p.setIndexBuffer(sIB,'uint32');p.drawIndexed(sCount);}
+    if(pPoster&&domeVis){p.setPipeline(pPoster);p.setBindGroup(1,gPoster);p.draw(6);}
     if(!SKIP.includes('bark')){p.setPipeline(pBark);for(let ty=0;ty<5;ty++){const g=CG[ty];for(let l=0;l<2;l++){const m=TG[ty][l].bark;if(!m)continue;
       p.setBindGroup(1,l?g.d1:g.d0);p.setVertexBuffer(0,m.vb);p.setIndexBuffer(m.ib,'uint32');p.drawIndexedIndirect(g.args,l*20);}}}
     if(!SKIP.includes('leaf')){p.setPipeline(pLeaf);for(let ty=0;ty<5;ty++){const g=CG[ty];for(let l=0;l<2;l++){const m=TG[ty][l].leaf;
