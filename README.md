@@ -39,7 +39,9 @@ Raw WebGPU, no game engine, no textures, no 3D models. Every tree, fern, rock, r
 
 | Key | Action |
 |---|---|
-| Click | Start / capture mouse |
+| ⛶ Play fullscreen / ▶ Play | Start the game (fullscreen or in the window) |
+| Click | Capture the mouse |
+| Enter (or ⛶ button) | Toggle fullscreen |
 | W A S D | Walk / strafe |
 | ← → | Turn left / right |
 | Tab | Open / close the full map |
@@ -54,9 +56,16 @@ Raw WebGPU, no game engine, no textures, no 3D models. Every tree, fern, rock, r
 | N | Toggle music |
 | B | Run the 60-second benchmark walk |
 
+### On a phone
+
+Open the link in landscape (you'll be asked to rotate in portrait). Touch controls appear automatically:
+**left joystick** to walk (push to the edge to run), **drag the right side** to look around, plus **JUMP**, **RUN**, **MAP**, **✦ guide wisp**, **☀ hold to fast-forward time** and **♪ sound**. Phones get a lighter graphics mode automatically.
+
+![Mobile controls](docs/screenshots/mobile-controls.jpg)
+
 ## Requirements
 
-A browser with **WebGPU**: recent Chrome or Edge on Windows, macOS or ChromeOS. (Firefox and Safari support is still rolling out.) A dedicated GPU is recommended.
+A browser with **WebGPU**: recent Chrome or Edge on Windows, macOS or ChromeOS; Chrome on Android 12+; Safari on iOS / iPadOS / macOS 26+. A dedicated GPU is recommended on desktop.
 
 ### URL options
 
@@ -66,6 +75,7 @@ A browser with **WebGPU**: recent Chrome or Edge on Windows, macOS or ChromeOS. 
 | `&w=2560&h=1440` | Forces the render resolution (e.g. for benchmarking at 1440p) |
 | `?stats` | Shows a live frame-time / GPU-time readout |
 | `?time=0.8` | Start at a time of day (0 sunrise · 0.25 noon · 0.5 sunset · 0.75 midnight) |
+| `?lite` | Force the lighter phone graphics mode on desktop |
 | `?scale=0.7` | Fixes the render scale (by default it adapts automatically to keep motion smooth) |
 
 ## How it works
