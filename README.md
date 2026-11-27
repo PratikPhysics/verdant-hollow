@@ -21,6 +21,8 @@ Raw WebGPU, no game engine, no textures, no 3D models. Every tree, fern, rock, r
 | **Gold mine** — guarded by a shimmering force field; reach the gold to claim your reward | **Map** — minimap with your heading; press Tab for the full map |
 | ![Night](docs/screenshots/night-fireflies.jpg) | ![Rune and wisp](docs/screenshots/rune-wisp.jpg) |
 | **Night** — moonlight, stars, fireflies and crickets | **Runes & wisp** — a firefly spirit guides you to five physics runes |
+| ![Heartwood dormant](docs/screenshots/heartwood-dormant.jpg) | ![Heartwood in bloom](docs/screenshots/heartwood.jpg) |
+| **The Heartwood** — silent until its four petals return | **In bloom** — the heart of the Hollow, honouring [The Ultimate Warrior](https://www.instagram.com/shweta_mgsp/) |
 | ![Sunset](docs/screenshots/sunset.jpg) | ![Deer](docs/screenshots/deer.jpg) |
 | **Sunset** — a full day–night cycle | **Wildlife** — deer that graze, watch you and bolt; birds that take flight |
 
@@ -30,9 +32,11 @@ Raw WebGPU, no game engine, no textures, no 3D models. Every tree, fern, rock, r
 - **Ground cover** — ferns, grass clumps and wildflowers, with butterflies and drifting leaves
 - **Procedural audio** — wind, rustling leaves, synthesized birdsong, water that grows louder near the falls, footsteps that change on dirt, grass, stone and water, plus gentle generative music
 - **Treasure hunt** — collect five glowing physics runes (F = ma, E = mc², E = ½mv², λ = h/p, F = Gm₁m₂/r²) to break the magical force field around the gold mine, then claim the treasure
+- **The Four Petals** — a secret unlocked by breaking the force field: a heart-shaped glade appears on the map, and the Heartwood's blossom tree has stopped blooming. Restore its petals through acts of kindness: **Compassion** (guide a lost fawn home to its herd — walk, don't run), **Harmony** (play the birds' melody on three chime stones), **Strength** (carry the ruin's lantern to the glade without letting the flame die) and **Love** (plant the seed at the Heartwood's roots). The tree bursts into bloom, sky lanterns rise at night, and the heart of the Hollow is revealed
 - **Guide wisp** — a firefly spirit that leads you to the nearest rune, then to the gold, and lights up the forest at night
 - **Day–night cycle** — sunrise, golden sunset, moonlit night with stars, fireflies and crickets
 - **Wildlife** — deer herds by the fords that graze, watch you and flee; birds that take off as you approach, and flocks overhead
+- **Music** — the Heartwood reward plays *Chale Hi Jaana Hai (Lofi Flip)*; all other sound and music is generated live in code
 - **Works offline** — everything is in one file; download it and double-click
 
 ## Controls
@@ -46,6 +50,7 @@ Raw WebGPU, no game engine, no textures, no 3D models. Every tree, fern, rock, r
 | ← → | Turn left / right |
 | Tab | Open / close the full map |
 | G | Toggle the guide wisp |
+| H | Hint for your nearest goal (on phones: the ? button) |
 | T (hold) | Fast-forward time |
 | ↑ ↓ | Walk forward / back |
 | Shift | Run |
@@ -91,6 +96,7 @@ A browser with **WebGPU**: recent Chrome or Edge on Windows, macOS or ChromeOS; 
 index.html          ← the finished, minified build (this is what you open)
 src/index.html      ← readable source
 tools/build.mjs     ← minifier (terser + WGSL whitespace compaction)
+assets/             ← song played on the Heartwood reward card (keep it next to index.html)
 docs/               ← screenshots
 ```
 
@@ -103,7 +109,7 @@ npm run build      # src/index.html → index.html
 
 ## Author
 
-Built by [Pratik Ramteke](https://pratikphysics.netlify.app/).
+Built by [Pratik Ramteke](https://pratikphysics.netlify.app/). The Heartwood Glade honours [The Ultimate Warrior](https://www.instagram.com/shweta_mgsp/) — love, harmony, strength and compassion for everyone.
 
 ## License
 
