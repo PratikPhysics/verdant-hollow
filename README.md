@@ -18,14 +18,14 @@ Raw WebGPU, no game engine, no textures, no 3D models. Every tree, fern, rock, r
 | ![Waterfall](docs/screenshots/waterfall.jpg) | ![Ruins](docs/screenshots/ruins.jpg) |
 | **Waterfall** — a 7 m drop into a rocky plunge pool | **Ruins** — a ring of mossy columns around an old obelisk |
 | ![Gold mine](docs/screenshots/gold-mine.jpg) | ![Map](docs/screenshots/map.jpg) |
-| **Gold mine** — the hidden treasure; reach it to claim your reward | **Map** — minimap with your heading; press Tab for the full map |
+| **Gold mine** — guarded by a shimmering force field; reach the gold to claim your reward | **Map** — minimap with your heading; press Tab for the full map |
 
 - **600 × 600 m procedural world** — rolling terrain, footpaths, a stream valley, a waterfall gorge and a ruined shrine
 - **Five tree species** (two oaks, birch, spruce, bushes), each with two levels of detail, culled on the GPU
 - **Dappled light** — a canopy density map drives soft sun flecks, ambient occlusion and volumetric sunbeams
 - **Ground cover** — ferns, grass clumps and wildflowers, with butterflies and drifting leaves
 - **Procedural audio** — wind, rustling leaves, synthesized birdsong, water that grows louder near the falls, footsteps that change on dirt, grass, stone and water, plus gentle generative music
-- **Treasure hunt** — follow the map to the hidden gold mine and discover who built this world
+- **Treasure hunt** — follow the map to a gold mine sealed inside a magical hex-lattice force field, step through it and discover who built this world
 - **Works offline** — everything is in one file; download it and double-click
 
 ## Controls
