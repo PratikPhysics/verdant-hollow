@@ -19,13 +19,20 @@ Raw WebGPU, no game engine, no textures, no 3D models. Every tree, fern, rock, r
 | **Waterfall** — a 7 m drop into a rocky plunge pool | **Ruins** — a ring of mossy columns around an old obelisk |
 | ![Gold mine](docs/screenshots/gold-mine.jpg) | ![Map](docs/screenshots/map.jpg) |
 | **Gold mine** — guarded by a shimmering force field; reach the gold to claim your reward | **Map** — minimap with your heading; press Tab for the full map |
+| ![Night](docs/screenshots/night-fireflies.jpg) | ![Rune and wisp](docs/screenshots/rune-wisp.jpg) |
+| **Night** — moonlight, stars, fireflies and crickets | **Runes & wisp** — a firefly spirit guides you to five physics runes |
+| ![Sunset](docs/screenshots/sunset.jpg) | ![Deer](docs/screenshots/deer.jpg) |
+| **Sunset** — a full day–night cycle | **Wildlife** — deer that graze, watch you and bolt; birds that take flight |
 
 - **600 × 600 m procedural world** — rolling terrain, footpaths, a stream valley, a waterfall gorge and a ruined shrine
 - **Five tree species** (two oaks, birch, spruce, bushes), each with two levels of detail, culled on the GPU
 - **Dappled light** — a canopy density map drives soft sun flecks, ambient occlusion and volumetric sunbeams
 - **Ground cover** — ferns, grass clumps and wildflowers, with butterflies and drifting leaves
 - **Procedural audio** — wind, rustling leaves, synthesized birdsong, water that grows louder near the falls, footsteps that change on dirt, grass, stone and water, plus gentle generative music
-- **Treasure hunt** — follow the map to a gold mine sealed inside a magical hex-lattice force field, step through it and discover who built this world
+- **Treasure hunt** — collect five glowing physics runes (F = ma, E = mc², E = ½mv², λ = h/p, F = Gm₁m₂/r²) to break the magical force field around the gold mine, then claim the treasure
+- **Guide wisp** — a firefly spirit that leads you to the nearest rune, then to the gold, and lights up the forest at night
+- **Day–night cycle** — sunrise, golden sunset, moonlit night with stars, fireflies and crickets
+- **Wildlife** — deer herds by the fords that graze, watch you and flee; birds that take off as you approach, and flocks overhead
 - **Works offline** — everything is in one file; download it and double-click
 
 ## Controls
@@ -36,6 +43,8 @@ Raw WebGPU, no game engine, no textures, no 3D models. Every tree, fern, rock, r
 | W A S D | Walk / strafe |
 | ← → | Turn left / right |
 | Tab | Open / close the full map |
+| G | Toggle the guide wisp |
+| T (hold) | Fast-forward time |
 | ↑ ↓ | Walk forward / back |
 | Shift | Run |
 | Space | Jump |
@@ -56,6 +65,7 @@ A browser with **WebGPU**: recent Chrome or Edge on Windows, macOS or ChromeOS. 
 | `?bench` | Starts the benchmark walk automatically and prints a GPU-time report |
 | `&w=2560&h=1440` | Forces the render resolution (e.g. for benchmarking at 1440p) |
 | `?stats` | Shows a live frame-time / GPU-time readout |
+| `?time=0.8` | Start at a time of day (0 sunrise · 0.25 noon · 0.5 sunset · 0.75 midnight) |
 | `?scale=0.7` | Fixes the render scale (by default it adapts automatically to keep motion smooth) |
 
 ## How it works
